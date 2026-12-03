@@ -8,7 +8,15 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { LINK_SCALE } from '@/lib/orrery';
-import { STARMAP_H, STARMAP_W, type StarmapData, type StarmapNode } from '@/lib/starmap';
+import {
+  labelAt,
+  labelFont,
+  STARMAP_H,
+  STARMAP_W,
+  TIER_ZOOM,
+  type StarmapData,
+  type StarmapNode,
+} from '@/lib/starmap';
 import MapHud, { useMapFullscreen } from './MapHud';
 import s from './Starmap.module.css';
 
@@ -299,7 +307,6 @@ export default function Starmap({ data }: { data: StarmapData }) {
           : 'dim'
         : 'norm';
 
-  const fs = (base: number) => base / Math.pow(k, 0.65);
   const sk = Math.sqrt(k);
 
   let orbit: { x: number; y: number; r: number; color: string | null } | null = null;
@@ -422,7 +429,7 @@ export default function Starmap({ data }: { data: StarmapData }) {
                     x={n.x}
                     y={n.y - 6.5}
                     textAnchor="middle"
-                    fontSize={fs(1.25)}
+                    fontSize={labelFont(1.25, k)}
                     fill={INK}
                   >
                     {n.title}
@@ -488,23 +495,10 @@ export default function Starmap({ data }: { data: StarmapData }) {
             {data.nodes.map((n) => {
               const st = stateOf(n.id);
               const hub = n.kids.length > 0;
-              // Branches are always named, even the ones without pages under them yet.
-              const major = hub || n.depth === 1;
               const col = n.color ?? INK;
-              const showLabel = major || st === 'hi' || st === 'rel' || k > 1.3;
-              // The label sits on the side facing away from the parent star.
-              let lp: { x: number; y: number; a: 'start' | 'end' | 'middle' } | null = null;
-              if (n.parent) {
-                const pp = byId.get(n.parent)!;
-                const dx = n.x - pp.x;
-                const dy = n.y - pp.y;
-                const fsz = major ? 1.45 : 1.6;
-                const gap = n.r + (major ? 1.1 : 0.9);
-                lp =
-                  Math.abs(dx) > Math.abs(dy) * 0.8
-                    ? { x: dx > 0 ? gap : -gap, y: fs(fsz * 0.35), a: dx > 0 ? 'start' : 'end' }
-                    : { x: 0, y: dy > 0 ? gap + fs(fsz) * 0.9 : -gap, a: 'middle' };
-              }
+              // Folder and page names wait for the zoom their placement assumed.
+              const showLabel = st === 'hi' || st === 'rel' || k >= TIER_ZOOM[n.tier];
+              const lp = n.parent ? labelAt(n, n.label, k) : null;
               return (
                 <a
                   key={n.id}
@@ -533,12 +527,12 @@ export default function Starmap({ data }: { data: StarmapData }) {
                     <circle r={Math.max(n.r * 3, 2)} fill="transparent" />
                     {lp && (
                       <text
-                        className={major ? s.hlabel : s.llabel}
+                        className={n.tier < 3 ? s.hlabel : s.llabel}
                         data-shown={showLabel ? 'true' : 'false'}
                         x={lp.x}
                         y={lp.y}
                         textAnchor={lp.a}
-                        fontSize={fs(major ? 1.45 : 1.6)}
+                        fontSize={lp.f}
                       >
                         {n.title}
                       </text>
