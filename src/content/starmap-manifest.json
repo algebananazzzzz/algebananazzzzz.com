@@ -70,14 +70,243 @@
           "description": "How the Linux kernel runs processes, from boot, devices, memory and I/O to concurrency, virtualization and latency tuning.",
           "children": [
             {
-              "id": "command-line-ixJz1BAdXS",
-              "title": "Command Line",
-              "description": "Shell expansion, quoting, regular expressions, and the text tools find, grep, sed and awk, shown by example."
+              "id": "processes-and-scheduling-6ca4h8gkIM",
+              "title": "Processes and Scheduling",
+              "description": "How the kernel represents running programs, decides which one runs where, and why we run many at once.",
+              "links": ["synchronization-UHar2gYvTP", "gmp-scheduler-ExxKFyQmTj"],
+              "children": [
+                {
+                  "id": "process-primitives-vNnsWPlkcd",
+                  "title": "Process Primitives",
+                  "description": "The fundamental structures of a task in the kernel (process, thread, stacks) and what the CPU saves when it switches between tasks, and what fork() really copies. Process states, and how a task is created, exits and gets reaped: Lifecycle.",
+                  "links": [
+                    "lifecycle-Y5ZlloGDMg",
+                    "kernel-and-user-space-xmXVwZlWwY",
+                    "scheduling-0deaKTwd1m"
+                  ]
+                },
+                {
+                  "id": "lifecycle-Y5ZlloGDMg",
+                  "title": "Lifecycle",
+                  "description": "How a task moves between states, and how signals steer it. What a task is: Process Primitives.",
+                  "quotes": ["Why uninterruptible sleep exists on top of interruptible sleep?"],
+                  "links": ["process-primitives-vNnsWPlkcd", "managing-processes-6eSRdqr5Ic"]
+                },
+                {
+                  "id": "cpu-topology-fnDMs3iSDw",
+                  "title": "CPU Topology",
+                  "description": "The hardware the scheduler reasons about when it places a thread: sockets, cores, SMT siblings, caches, P and E cores, and NUMA nodes. How placement uses it: Scheduling, under Placement and affinity.",
+                  "links": ["scheduling-0deaKTwd1m"]
+                },
+                {
+                  "id": "scheduling-0deaKTwd1m",
+                  "title": "Scheduling",
+                  "description": "How the scheduler picks which thread runs, where and for how long, and when it may take the CPU away. The switch itself: Process Primitives, under Context Switch.",
+                  "quotes": [
+                    "Realtime threads can starve the system.",
+                    "The kernel never knows how long a thread will run.",
+                    "Why a container with a CPU limit gets p99 spikes",
+                    "Why do we need kernel ticks?"
+                  ],
+                  "links": ["process-primitives-vNnsWPlkcd", "cpu-topology-fnDMs3iSDw"]
+                },
+                {
+                  "id": "managing-processes-6eSRdqr5Ic",
+                  "title": "Managing Processes",
+                  "description": "The commands for seeing and steering processes on a live system.",
+                  "links": ["scheduling-0deaKTwd1m", "cpu-topology-fnDMs3iSDw"]
+                },
+                {
+                  "id": "concurrency-6Y6Eu0k4iL",
+                  "title": "Concurrency",
+                  "description": "Why would we ever need concurrency / parallelization? In this page, we will dive into the 3 use cases that calls for concurrency in modern technology.",
+                  "quotes": [
+                    "CPU performance bottleneck reached (~2005)",
+                    "Did software become increasingly parallel naturally or due to hardware constraints?",
+                    "Did modern services become more sluggish with the shift to microservices?"
+                  ],
+                  "children": [
+                    {
+                      "id": "synchronization-UHar2gYvTP",
+                      "title": "Synchronization",
+                      "description": "How threads that share memory coordinate: what a mutex does underneath, when to spin instead of sleep, atomics and memory ordering, and how priority inversion is solved. The hardware underneath (cache lines, MESI, false sharing): CPU Topology, under Caches and coherence.",
+                      "links": ["cpu-topology-fnDMs3iSDw"]
+                    },
+                    {
+                      "id": "gmp-scheduler-ExxKFyQmTj",
+                      "title": "GMP Scheduler",
+                      "description": "The best practical implementation of coroutines: how Go multiplexes goroutines onto OS threads using GMP scheduler model.",
+                      "quotes": [
+                        "Why other languages absolutely suck at coroutines.",
+                        "Set GOMAXPROCS to num cores (default)"
+                      ],
+                      "links": ["scheduling-0deaKTwd1m"]
+                    }
+                  ]
+                }
+              ]
             },
             {
-              "id": "kernel-fundamentals-rCMySksSOC",
-              "title": "Kernel Fundamentals",
-              "description": "The privilege boundary, per-process address spaces, and the path from file descriptor to disk.",
+              "id": "memory-8PUKi8ZUXl",
+              "title": "Memory",
+              "description": "A deep dive into how the Linux kernel manages memory: from a virtual address to a physical page frame, and when the kernel comes in to resolve missing mappings.",
+              "children": [
+                {
+                  "id": "paging-wM25MVGhyi",
+                  "title": "Paging",
+                  "description": "How the MMU turns a virtual address into a physical page frame, the struct page and folio the kernel keeps for each frame, and the TLB that caches the translation.",
+                  "links": ["memory-architecture-CV5EPqr6Jj"]
+                },
+                {
+                  "id": "memory-architecture-CV5EPqr6Jj",
+                  "title": "Memory Architecture",
+                  "description": "How the kernel discovers RAM at boot, splits it into nodes and zones, and hands out page frames and small objects. How virtual addresses map to these frames, and the struct page and folio that describe them: Paging.",
+                  "links": [
+                    "paging-wM25MVGhyi",
+                    "reclaim-and-oom-RO9WScbozC",
+                    "address-spaces-g55sDbIAg0"
+                  ]
+                },
+                {
+                  "id": "address-spaces-g55sDbIAg0",
+                  "title": "Address Spaces",
+                  "description": "The two halves of every address space: the process half, where VMAs say which addresses are valid, page faults back them with frames on first touch, and fork shares frames copy-on-write; and the kernel half, which every process maps identically.",
+                  "quotes": [
+                    "Are page table entries and page frames sufficient for new process memory addressing?",
+                    "fork() charges the child's private writable VMAs as if every page will be copied, even though COW shares the frames initially.",
+                    "An accepted VMA with mode = 2 can still get OOM killed by its cgroup.",
+                    "Setting the mode and ratio for overcommit.",
+                    "COW is essentially the case where the PTE is stricter than what VMA says.",
+                    "Page Table Isolation for meltdown vulnerable CPUs."
+                  ],
+                  "links": ["memory-architecture-CV5EPqr6Jj"]
+                },
+                {
+                  "id": "huge-pages-cKKDCGHp6Y",
+                  "title": "Huge Pages",
+                  "description": "Pages larger than 4 KB, so each TLB entry covers more memory: static huge pages reserved up front, and Transparent Huge Pages the kernel assigns on its own.",
+                  "quotes": [
+                    "In RHEL, this feature is commonly known as HugeTLB which is a source of confusion.",
+                    "Configuring static huge pages at boot or runtime.",
+                    "Why not just use static huge pages?"
+                  ],
+                  "links": ["paging-wM25MVGhyi", "address-spaces-g55sDbIAg0"]
+                },
+                {
+                  "id": "page-cache-HfAvXjPvBx",
+                  "title": "Page Cache",
+                  "description": "Where file data lives in RAM: the page cache that read, write and mmap all share, and how dirty pages get written back to disk.",
+                  "quotes": [
+                    "What else does the page cache cost?",
+                    "Which threads write to disk?",
+                    "Guidelines to tune the dirty limits.",
+                    "Checking and setting the dirty limits."
+                  ],
+                  "links": ["reclaim-and-oom-RO9WScbozC", "file-io-Bbep2D4hAJ"]
+                },
+                {
+                  "id": "reclaim-and-oom-RO9WScbozC",
+                  "title": "Reclaim and OOM",
+                  "description": "What the kernel does when free memory runs low: background and direct reclaim from the LRU lists, swapping anonymous pages out, and the OOM killer as the last resort.",
+                  "quotes": [
+                    "Extreme values can damage your system.",
+                    "Guidelines to tune the watermarks.",
+                    "Checking and setting the watermarks.",
+                    "Spotting direct reclaim in process.",
+                    "Checking and reclaiming one cgroup."
+                  ]
+                },
+                {
+                  "id": "managing-memory-hBfWKiRpsY",
+                  "title": "Managing Memory",
+                  "description": "The commands for reading memory on a live system: telling a full page cache from real pressure, spotting thrashing, and finding which process, cgroup or kernel cache holds the memory.",
+                  "links": [
+                    "page-cache-HfAvXjPvBx",
+                    "address-spaces-g55sDbIAg0",
+                    "reclaim-and-oom-RO9WScbozC",
+                    "huge-pages-cKKDCGHp6Y"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "files-and-storage-WEnaoEbwb5",
+              "title": "Files and Storage",
+              "description": "How a read or write travels from a file descriptor through the VFS and block layer to disk, and how disks are carved up.",
+              "children": [
+                {
+                  "id": "block-layer-QwAc4LNU2Y",
+                  "title": "Block Layer",
+                  "description": "How disks appear as block devices, how they are named, and how a request travels from the filesystem to the device.",
+                  "quotes": ["What is a block device?"],
+                  "links": ["partitions-and-lvm-dwzo66c9EK", "page-cache-HfAvXjPvBx"]
+                },
+                {
+                  "id": "partitions-and-lvm-dwzo66c9EK",
+                  "title": "Partitions and LVM",
+                  "description": "Partitions, file systems, logical volumes and the device mapper underneath them.",
+                  "quotes": [
+                    "Can one block device be built out of others?",
+                    "What if a filesystem outgrows its partition?"
+                  ],
+                  "links": ["filesystems-agISCmwQaz"]
+                },
+                {
+                  "id": "filesystems-agISCmwQaz",
+                  "title": "Filesystems",
+                  "description": "How a filesystem is laid out on disk, how it survives a power cut, and how the kernel rebuilds it in memory.",
+                  "quotes": [
+                    "To fully understand what goes into the disk, reason from what must survive a power cut.",
+                    "What if power to disk cuts mid-update?",
+                    "How does a name find its data?",
+                    "Loopback device: mounting a file as a disk.",
+                    "How does the kernel rebuild this in memory?",
+                    "What does a lookup cost?",
+                    "What's behind each top-level directory?",
+                    "Daniel’s Filesystem Office: does du always equal df?"
+                  ],
+                  "links": [
+                    "users-and-permissions-hmSLX8dRHv",
+                    "block-layer-QwAc4LNU2Y",
+                    "partitions-and-lvm-dwzo66c9EK",
+                    "boot-process-rE4qzcVKed"
+                  ]
+                },
+                {
+                  "id": "file-io-Bbep2D4hAJ",
+                  "title": "File I/O",
+                  "description": "How read() and write() travel from a file descriptor to the disk, and when written data is actually safe.",
+                  "quotes": [
+                    "What if two tasks write to the same offset?",
+                    "Which thread sends dirty pages to the disk?",
+                    "When is written data safe from a crash?",
+                    "Why skip the page cache?",
+                    "Why map a file instead of reading it?",
+                    "Why does a thread that only \"writes to memory\" stall?"
+                  ],
+                  "links": [
+                    "block-layer-QwAc4LNU2Y",
+                    "filesystems-agISCmwQaz",
+                    "page-cache-HfAvXjPvBx",
+                    "synchronization-UHar2gYvTP"
+                  ]
+                },
+                {
+                  "id": "managing-storage-udxggeaMaD",
+                  "title": "Managing Storage",
+                  "description": "Triage for slow or full disks, and the commands that show where I/O goes.",
+                  "links": [
+                    "page-cache-HfAvXjPvBx",
+                    "file-io-Bbep2D4hAJ",
+                    "partitions-and-lvm-dwzo66c9EK"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sockets-and-networking-VK9fse9oY7",
+              "title": "Sockets and Networking",
+              "description": "How the Linux kernel implements networking: sockets as the application's handle, and what the host does with packets beyond being an endpoint (forwarding, netfilter, container networking and the packet path).",
               "children": [
                 {
                   "id": "sockets-nu7gmCXX8G",
@@ -91,35 +320,45 @@
                   ]
                 },
                 {
-                  "id": "devices-wf5N5LOYZ6",
-                  "title": "Devices",
-                  "description": "What devices are, how the CPU gives them work and gets results back, and where drivers fit in.",
-                  "quotes": [
-                    "Why devices use DMA and is it even safe?",
-                    "One NIC, many cores: receive side scaling (RSS)",
-                    "If every device speak their own language, how does the kernel know how to interact with them?"
+                  "id": "container-networking-9RFmhYUybe",
+                  "title": "Container Networking",
+                  "description": "How a pod gets its network: veth pairs, CNI plugins, and how Services reach pods through kube-proxy.",
+                  "children": [
+                    {
+                      "id": "cni-plugins-UKt4zaRl7n",
+                      "title": "CNI Plugins",
+                      "description": "What flannel, Calico and Cilium each add on top of the veth pair: how a packet crosses nodes, and how Services and NetworkPolicy are enforced.",
+                      "links": ["containerization-rkdWgVYgNL"]
+                    }
                   ]
                 },
                 {
-                  "id": "boot-process-rE4qzcVKed",
-                  "title": "Boot Process",
-                  "description": "From power-on to PID 1: firmware, GRUB, kernel, initramfs, systemd.",
-                  "quotes": [
-                    "What runs before any OS?",
-                    "How does the kernel get into memory?",
-                    "What must the kernel do before any process exists?",
-                    "Why does the kernel need a temporary root filesystem?",
-                    "Adding custom module or file to initramfs.",
-                    "What does PID 1 do?"
-                  ],
-                  "links": [
-                    "memory-8PUKi8ZUXl",
-                    "kernel-and-user-space-xmXVwZlWwY",
-                    "devices-wf5N5LOYZ6",
-                    "files-and-io-agISCmwQaz",
-                    "virtual-machines-Vjwjx2y37Z"
-                  ]
+                  "id": "netfilter-and-conntrack-aJY1JrNe4b",
+                  "title": "Netfilter and conntrack",
+                  "description": "How Linux filters and NATs packets: netfilter hooks, iptables and nftables, and connection tracking."
                 },
+                {
+                  "id": "bridging-routing-and-nat-2Dh8N9iyoL",
+                  "title": "Bridging, Routing and NAT",
+                  "description": "Three ways a VM reaches the network, judged by the source address the home router sees."
+                },
+                {
+                  "id": "packet-path-and-kernel-bypass-u0Zq93KGhs",
+                  "title": "Packet Path and Kernel Bypass",
+                  "description": "NIC ring buffers, softirq and NAPI, where latency creeps in, and skipping the kernel with DPDK and RDMA."
+                },
+                {
+                  "id": "managing-networking-4CS6BMb4rA",
+                  "title": "Managing Networking",
+                  "description": "Triage for services that can't be reached and for dropped or slow traffic, top-down from the application to the wire."
+                }
+              ]
+            },
+            {
+              "id": "kernel-and-boot-rCMySksSOC",
+              "title": "Kernel and Boot",
+              "description": "The privilege boundary, how the kernel drives hardware, and how a machine gets from power-on to running services.",
+              "children": [
                 {
                   "id": "kernel-and-user-space-xmXVwZlWwY",
                   "title": "Kernel and User Space",
@@ -128,74 +367,39 @@
                     "The kernel is not a process.",
                     "PID 1 in a container ignores any signal it has no handler for."
                   ],
-                  "links": ["process-vs-thread-vNnsWPlkcd"]
+                  "links": ["process-primitives-vNnsWPlkcd"]
                 },
                 {
-                  "id": "memory-8PUKi8ZUXl",
-                  "title": "Memory",
-                  "description": "A deep dive into how the Linux kernel manages memory: from a virtual address to a physical page frame, and when the kernel comes in to resolve missing mappings.",
+                  "id": "devices-wf5N5LOYZ6",
+                  "title": "Devices",
+                  "description": "What devices are, how the CPU gives them work and gets results back, and where drivers fit in.",
                   "quotes": [
-                    "Why share the kernel half in every PGD?",
-                    "Is a page table entry sufficient in fully describing the page frame?",
-                    "Are page table entries and page frames sufficient for new process memory addressing?",
-                    "COW is essentially the case where the PTE is stricter than what VMA says."
-                  ]
-                },
-                {
-                  "id": "files-and-io-agISCmwQaz",
-                  "title": "Files and I/O",
-                  "description": "How a filesystem is laid out on disk, how it survives a power cut, and how the kernel rebuilds it in memory.",
-                  "quotes": [
-                    "Common mistake: why can't I open anything in a directory I can “read”?",
-                    "Setting umask sets default values for processes to use when creating files / directories.",
-                    "Where on the disk does a filesystem live?",
-                    "Can one block device be built out of others?",
-                    "What if a filesystem outgrows its partition?",
-                    "To determine what goes into the disk, reason what must survive a power cut.",
-                    "What if power to disk cuts mid-update?",
-                    "How does a name find its data?",
-                    "Loopback device: mounting a file as a disk.",
-                    "How does the kernel rebuild this in memory?",
-                    "What does a lookup cost?",
-                    "What's behind each top-level directory?",
-                    "Daniel’s Filesystem Office: does du always equal df?"
+                    "Why devices use DMA and is it even safe?",
+                    "One NIC, many cores: receive side scaling (RSS)",
+                    "If every device speak their own language, how does the kernel know how to interact with them?"
                   ],
-                  "links": ["boot-process-rE4qzcVKed"]
-                }
-              ]
-            },
-            {
-              "id": "concurrency-6Y6Eu0k4iL",
-              "title": "Concurrency",
-              "description": "Why would we ever need concurrency / parallelization? In this page, we will dive into the 3 use cases that calls for concurrency in modern technology.",
-              "quotes": [
-                "CPU performance bottleneck reached (~2005)",
-                "Did software become increasingly parallel naturally or due to hardware constraints?",
-                "Did modern services become more sluggish with the shift to microservices?"
-              ],
-              "children": [
-                {
-                  "id": "process-vs-thread-vNnsWPlkcd",
-                  "title": "Process vs Thread",
-                  "description": "A fundamental breakdown of the architecture of processes and OS threads in the kernel.",
-                  "links": ["kernel-and-user-space-xmXVwZlWwY"]
+                  "links": ["block-layer-QwAc4LNU2Y", "kernel-and-user-space-xmXVwZlWwY"]
                 },
                 {
-                  "id": "gmp-scheduler-ExxKFyQmTj",
-                  "title": "GMP Scheduler",
-                  "description": "The best practical implementation of coroutines: how Go multiplexes goroutines onto OS threads using GMP scheduler model.",
-                  "quotes": [
-                    "Why other languages absolutely suck at coroutines.",
-                    "Set GOMAXPROCS to num cores (default)"
+                  "id": "boot-process-rE4qzcVKed",
+                  "title": "Boot Process",
+                  "description": "From power-on to PID 1: firmware, GRUB, kernel, initramfs, systemd.",
+                  "quotes": ["Change the command line permanently in"],
+                  "links": [
+                    "memory-architecture-CV5EPqr6Jj",
+                    "kernel-and-user-space-xmXVwZlWwY",
+                    "filesystems-agISCmwQaz",
+                    "cpu-topology-fnDMs3iSDw",
+                    "devices-wf5N5LOYZ6",
+                    "virtual-machines-Vjwjx2y37Z"
                   ]
+                },
+                {
+                  "id": "systemd-and-services-cV6ioCngEz",
+                  "title": "systemd and Services",
+                  "description": "What PID 1 does after the kernel hands over: units, targets, service management and unit files."
                 }
               ]
-            },
-            {
-              "id": "low-latency-tuning-QHxTlpPL7u",
-              "title": "Low-Latency Tuning",
-              "description": "Trading throughput and power for predictable latency: NUMA, hugepages, C-states, CPU isolation and busy polling.",
-              "quotes": ["RHEL applies these settings as one"]
             },
             {
               "id": "virtualization-M7tqanPbZ2",
@@ -241,6 +445,50 @@
                   "links": ["boot-process-rE4qzcVKed"]
                 }
               ]
+            },
+            {
+              "id": "observability-and-performance-IkK8Zhmtw8",
+              "title": "Observability and Performance",
+              "description": "Seeing what the kernel is doing, from logs and counters to tracing a packet onto the wire, and tuning the host for latency.",
+              "children": [
+                {
+                  "id": "tracing-7poAJm8o3P",
+                  "title": "Tracing",
+                  "description": "Logs, perf, ftrace and eBPF, and following a packet from the socket onto the wire."
+                },
+                {
+                  "id": "low-latency-tuning-QHxTlpPL7u",
+                  "title": "Low-Latency Tuning",
+                  "description": "Trading throughput and power for predictable latency: NUMA, hugepages, C-states, CPU isolation and busy polling.",
+                  "quotes": ["RHEL applies these settings as one"]
+                }
+              ]
+            },
+            {
+              "id": "security-fdXDbmup1Z",
+              "title": "Security",
+              "description": "Who a process runs as, what it may touch, and the mandatory controls layered on top.",
+              "children": [
+                {
+                  "id": "users-and-permissions-hmSLX8dRHv",
+                  "title": "Users and Permissions",
+                  "description": "Users and groups, file permissions and ACLs, su and sudo, and the credentials the kernel checks.",
+                  "quotes": [
+                    "Common mistake: why can't I open anything in a directory I can “read”?",
+                    "Setting umask sets default values for processes to use when creating files / directories."
+                  ]
+                },
+                {
+                  "id": "selinux-GwRT9D8aac",
+                  "title": "SELinux",
+                  "description": "Mandatory access control with labels: contexts, the targeted policy, booleans, and troubleshooting denials."
+                }
+              ]
+            },
+            {
+              "id": "command-line-ixJz1BAdXS",
+              "title": "Command Line",
+              "description": "Shell expansion, quoting, regular expressions, and the text tools find, grep, sed and awk, shown by example."
             }
           ]
         },
@@ -256,115 +504,10 @@
           ],
           "children": [
             {
-              "id": "linux-networking-VK9fse9oY7",
-              "title": "Linux Networking",
-              "description": "What a Linux host does with packets beyond being an endpoint: forwarding modes, netfilter, container networking and the packet path.",
-              "children": [
-                {
-                  "id": "container-networking-9RFmhYUybe",
-                  "title": "Container Networking",
-                  "description": "How a pod gets its network: veth pairs, CNI plugins, and how Services reach pods through kube-proxy."
-                },
-                {
-                  "id": "netfilter-and-conntrack-aJY1JrNe4b",
-                  "title": "Netfilter and conntrack",
-                  "description": "How Linux filters and NATs packets: netfilter hooks, iptables and nftables, and connection tracking."
-                },
-                {
-                  "id": "bridging-routing-and-nat-2Dh8N9iyoL",
-                  "title": "Bridging, Routing and NAT",
-                  "description": "Three ways a VM reaches the network, judged by the source address the home router sees."
-                },
-                {
-                  "id": "packet-path-and-kernel-bypass-u0Zq93KGhs",
-                  "title": "Packet Path and Kernel Bypass",
-                  "description": "NIC ring buffers, softirq and NAPI, where latency creeps in, and skipping the kernel with DPDK and RDMA."
-                }
-              ]
-            },
-            {
-              "id": "link-fabric-83HbE4vudv",
-              "title": "Link (Fabric)",
-              "description": "Delivery inside a LAN or data centre: ARP, DHCP, VLANs, spanning tree and leaf-spine fabrics with VXLAN and EVPN.",
-              "children": [
-                {
-                  "id": "vxlan-and-evpn-Hg8c52yCRj",
-                  "title": "VXLAN and EVPN",
-                  "description": "VXLAN extends a layer-2 segment across a routed fabric by encapsulating Ethernet frames in UDP/IP. BGP EVPN is its control plane: it advertises the VTEP behind each MAC and IP address.",
-                  "quotes": [
-                    "What problem does VXLAN fundamentally solve?",
-                    "Why does VXLAN need a control plane?"
-                  ],
-                  "links": ["spanning-tree-LmVgagXTTL", "leaf-spine-and-ecmp-yNl1ssY20Q"]
-                },
-                {
-                  "id": "leaf-spine-and-ecmp-yNl1ssY20Q",
-                  "title": "Leaf-Spine and ECMP",
-                  "description": "How data centres moved from Spanning Tree trees to routed leaf-spine fabrics, and how ECMP keeps every link in use.",
-                  "quotes": ["Why did three-tier stop fitting?"],
-                  "links": ["spanning-tree-LmVgagXTTL"]
-                },
-                {
-                  "id": "spanning-tree-LmVgagXTTL",
-                  "title": "Spanning Tree",
-                  "description": "How STP breaks layer-2 loops, why it wastes links and converges slowly, and what replaced it.",
-                  "quotes": ["Why does Ethernet need STP?", "Why not just tune STP's timers?"],
-                  "links": ["leaf-spine-and-ecmp-yNl1ssY20Q"]
-                },
-                {
-                  "id": "arp-and-dhcp-9DiTK1rbQu",
-                  "title": "ARP and DHCP",
-                  "description": "Resolving a neighbour's MAC with ARP, leasing an address through DHCP's DORA exchange, and defending both against spoofing."
-                },
-                {
-                  "id": "vlan-sFGNbcK5uc",
-                  "title": "VLAN",
-                  "description": "Splitting one switched network into broadcast domains: when hosts need a router, trunking, VLAN assignment and 802.1Q tags."
-                }
-              ]
-            },
-            {
-              "id": "network-router-YBGjVTlQ29",
-              "title": "Network (Router)",
-              "description": "Source-to-destination delivery across networks: addressing, ICMP, NAT, routing protocols, MPLS and VPNs.",
-              "children": [
-                {
-                  "id": "vpns-GwbBV2rTPU",
-                  "title": "VPNs",
-                  "description": "Tunnelling private traffic across the internet with IPsec and WireGuard."
-                },
-                {
-                  "id": "routing-jgNg1pC0kj",
-                  "title": "Routing",
-                  "description": "How routers build their tables: OSPF inside one AS, BGP between ASes, and fast failover.",
-                  "quotes": [
-                    "Why does a router need administrative distance?",
-                    "Why can't the internet run as one ginormous OSPF network?",
-                    "Why do we need iBGP?",
-                    "Why is iBGP ranked below OSPF?"
-                  ]
-                },
-                {
-                  "id": "internet-structure-YDvjSjwvtb",
-                  "title": "Internet Structure",
-                  "description": "How ISPs connect through transit, peering and IXPs, and how to carve address space with CIDR and VLSM."
-                },
-                {
-                  "id": "ip-options-and-icmp-FNdwZysc8b",
-                  "title": "IP Options and ICMP",
-                  "description": "Record and source route options, how ICMP reports errors back to the source, and how ping and traceroute use it."
-                },
-                {
-                  "id": "nat-and-nat-traversal-3023jkRFPf",
-                  "title": "NAT and NAT Traversal",
-                  "description": "How NAT shares one public address, why symmetric NATs break hole punching, and the ways back in: port forwarding, TURN and ICE."
-                },
-                {
-                  "id": "mpls-3iEEWw5BBA",
-                  "title": "MPLS",
-                  "description": "Forwarding on short per-link labels instead of a longest-prefix match, and what that buys: traffic engineering, VPNs and QoS."
-                }
-              ]
+              "id": "encapsulation-and-decapsulation-49sOpbyvLf",
+              "title": "Encapsulation and Decapsulation",
+              "description": "What each layer adds on the way down: TCP, UDP, IPv4 and Ethernet header fields, fragmentation and path MTU discovery.",
+              "links": ["ip-options-and-icmp-FNdwZysc8b"]
             },
             {
               "id": "reaching-googlecom-rDwvOwuJ1i",
@@ -377,9 +520,10 @@
               "description": "Protocols the application owns and debugs itself: DNS, HTTP, TLS, load balancing and P2P.",
               "children": [
                 {
-                  "id": "load-balancing-mB5fBsfJ7y",
-                  "title": "Load Balancing",
-                  "description": "L4 vs L7 load balancing, direct server return, and consistent hashing."
+                  "id": "dns-ebg3EIpJoy",
+                  "title": "DNS",
+                  "description": "Resolution through root, TLD and authoritative servers, delegation versus forwarding with dig and dnsmasq, the wire format, and DNSSEC versus DoH.",
+                  "links": ["dns-WJZMBPPRVA"]
                 },
                 {
                   "id": "http-kBeacnDvny",
@@ -393,10 +537,9 @@
                   "quotes": ["Known issues with the current"]
                 },
                 {
-                  "id": "dns-ebg3EIpJoy",
-                  "title": "DNS",
-                  "description": "Resolution through root, TLD and authoritative servers, delegation versus forwarding with dig and dnsmasq, the wire format, and DNSSEC versus DoH.",
-                  "links": ["dns-WJZMBPPRVA"]
+                  "id": "load-balancing-mB5fBsfJ7y",
+                  "title": "Load Balancing",
+                  "description": "L4 vs L7 load balancing, direct server return, and consistent hashing."
                 },
                 {
                   "id": "p2p-and-bittorrent-JZtJcjmolD",
@@ -411,14 +554,108 @@
               "description": "Process-to-process delivery as the host kernel executes it: the socket interface and TCP.",
               "children": [
                 {
+                  "id": "socket-programming-FKzZEYhZQ2",
+                  "title": "Socket Programming",
+                  "description": "TCP and UDP call sequences in Python and C, iterative versus concurrent servers, framing a byte stream, and raw sockets."
+                },
+                {
                   "id": "tcp-kB749SBBQ2",
                   "title": "TCP",
                   "description": "Connection setup and teardown, TIME-WAIT, Nagle and delayed ACK, and congestion control from Reno to BBR."
                 },
                 {
-                  "id": "socket-programming-FKzZEYhZQ2",
-                  "title": "Socket Programming",
-                  "description": "TCP and UDP call sequences in Python and C, iterative versus concurrent servers, framing a byte stream, and raw sockets."
+                  "id": "tcp-congestion-control-oKABxXiZUq",
+                  "title": "TCP Congestion Control",
+                  "description": "How a TCP sender finds the rate a path can carry: slow start, AIMD, fast recovery, CUBIC, and the delay, model and ECN signals beyond loss.",
+                  "quotes": [
+                    "Why not use additive increase from the start?",
+                    "Is there a better way than AIMD to probe for bandwidth?"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "network-router-YBGjVTlQ29",
+              "title": "Network (Router)",
+              "description": "Source-to-destination delivery across networks: addressing, ICMP, NAT, routing protocols, MPLS and VPNs.",
+              "children": [
+                {
+                  "id": "routing-jgNg1pC0kj",
+                  "title": "Routing",
+                  "description": "How routers build their tables: OSPF inside one AS, BGP between ASes, and fast failover.",
+                  "quotes": [
+                    "Why does a router need administrative distance?",
+                    "In a large AS, an LSDB may hold hundreds to thousands of LSAs. How can a router catch up without copying all of it from every other router?",
+                    "Why can't the internet run as one ginormous OSPF network?",
+                    "Why do we need iBGP?",
+                    "Why is iBGP ranked below OSPF?"
+                  ]
+                },
+                {
+                  "id": "ip-options-and-icmp-FNdwZysc8b",
+                  "title": "IP Options and ICMP",
+                  "description": "Record and source route options, how ICMP reports errors back to the source, and how ping and traceroute use it."
+                },
+                {
+                  "id": "nat-and-nat-traversal-3023jkRFPf",
+                  "title": "NAT and NAT Traversal",
+                  "description": "How NAT shares one public address, why symmetric NATs break hole punching, and the ways back in: port forwarding, TURN and ICE."
+                },
+                {
+                  "id": "vpns-GwbBV2rTPU",
+                  "title": "VPNs",
+                  "description": "Tunnelling private traffic across the internet with IPsec and WireGuard."
+                },
+                {
+                  "id": "mpls-3iEEWw5BBA",
+                  "title": "MPLS",
+                  "description": "Forwarding on short per-link labels instead of a longest-prefix match, and what that buys: traffic engineering, VPNs and QoS."
+                },
+                {
+                  "id": "internet-structure-YDvjSjwvtb",
+                  "title": "Internet Structure",
+                  "description": "How ISPs connect through transit, peering and IXPs, and how to carve address space with CIDR and VLSM."
+                }
+              ]
+            },
+            {
+              "id": "link-fabric-83HbE4vudv",
+              "title": "Link (Fabric)",
+              "description": "Delivery inside a LAN or data centre: ARP, DHCP, VLANs, spanning tree and leaf-spine fabrics with VXLAN and EVPN.",
+              "children": [
+                {
+                  "id": "arp-and-dhcp-9DiTK1rbQu",
+                  "title": "ARP and DHCP",
+                  "description": "Resolving a neighbour's MAC with ARP, leasing an address through DHCP's DORA exchange, and defending both against spoofing."
+                },
+                {
+                  "id": "vlan-sFGNbcK5uc",
+                  "title": "VLAN",
+                  "description": "Splitting one switched network into broadcast domains: when hosts need a router, trunking, VLAN assignment and 802.1Q tags."
+                },
+                {
+                  "id": "spanning-tree-LmVgagXTTL",
+                  "title": "Spanning Tree",
+                  "description": "How STP breaks layer-2 loops, why it wastes links and converges slowly, and what replaced it.",
+                  "quotes": ["Why does Ethernet need STP?", "Why not just tune STP's timers?"],
+                  "links": ["leaf-spine-and-ecmp-yNl1ssY20Q"]
+                },
+                {
+                  "id": "leaf-spine-and-ecmp-yNl1ssY20Q",
+                  "title": "Leaf-Spine and ECMP",
+                  "description": "How data centres moved from Spanning Tree trees to routed leaf-spine fabrics, and how ECMP keeps every link in use.",
+                  "quotes": ["Why did three-tier stop fitting?"],
+                  "links": ["spanning-tree-LmVgagXTTL"]
+                },
+                {
+                  "id": "vxlan-and-evpn-Hg8c52yCRj",
+                  "title": "VXLAN and EVPN",
+                  "description": "VXLAN extends a layer-2 segment across a routed fabric by encapsulating Ethernet frames in UDP/IP. BGP EVPN is its control plane: it advertises the VTEP behind each MAC and IP address.",
+                  "quotes": [
+                    "What problem does VXLAN fundamentally solve?",
+                    "Why does VXLAN need a control plane?"
+                  ],
+                  "links": ["spanning-tree-LmVgagXTTL", "leaf-spine-and-ecmp-yNl1ssY20Q"]
                 }
               ]
             },
@@ -426,12 +663,6 @@
               "id": "debugging-VoLAvHzWdM",
               "title": "Debugging",
               "description": "Common network error messages by layer, quick diagnostic commands, and first steps in an incident."
-            },
-            {
-              "id": "encapsulation-and-decapsulation-49sOpbyvLf",
-              "title": "Encapsulation and Decapsulation",
-              "description": "What each layer adds on the way down: TCP, UDP, IPv4 and Ethernet header fields, fragmentation and path MTU discovery.",
-              "links": ["ip-options-and-icmp-FNdwZysc8b"]
             }
           ]
         }
@@ -459,7 +690,7 @@
           "id": "architecture-ciQbekwZhC",
           "title": "Architecture",
           "color": "#21834F",
-          "description": "Management, services and lab zones, the three homelab repos, and off-site backups to S3.",
+          "description": "Management, services and lab zones, the two homelab repos, and off-site backups to S3.",
           "links": ["disaster-recovery-ZrSdpUawt0"]
         },
         {
@@ -480,7 +711,7 @@
           "id": "config-as-code-FGK52JB45y",
           "title": "Config as Code",
           "color": "#2A6B28",
-          "description": "Why I chose Ansible, and how Ansible, Komodo and Windmill split the homelab between three git repos.",
+          "description": "Why I chose Ansible, and how Ansible and Komodo split the homelab between two git repos.",
           "links": ["everything-as-code-W6y87thaaM", "configuration-management-b8jLkxAOLQ"],
           "children": [
             {
